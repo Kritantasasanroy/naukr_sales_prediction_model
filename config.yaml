@@ -1,0 +1,89 @@
+# =====================================================================
+# Central configuration for the forecasting system.
+# Everything that an operator might tune lives here, NOT in code.
+# Overridable via environment variable FORECAST_CONFIG=<path>.
+# =====================================================================
+
+project:
+  name: "state-beverage-forecaster"
+  random_seed: 42
+
+data:
+  raw_path: "data/raw/Data.xlsx"
+  sheet: "Sheet1"
+  processed_path: "data/processed/weekly_clean.parquet"
+  # The series is weekly, anchored on Sunday (see docs/DATA_QUALITY.md).
+  freq: "W-SUN"
+  date_col: "Date"
+  state_col: "State"
+  target_col: "Total"
+  category_col: "Category"
+
+features:
+  # The brief asks for lag t-1, t-7, t-30 (daily framing).
+  # Our cadence is WEEKLY, so we express lags in weeks (see docs).
+  # 1w, 4w (~30d / "t-30"), plus longer memory & 52w (yearly).
+  lags: [1, 2, 3, 4, 8, 12, 52]
+  rolling_windows: [4, 8, 12]
+  add_calendar: true        # month, week-of-year, quarter, year, cyclical encodings
+  add_holiday_flag: true    # holiday-week flag from US calendar
+  holiday_country: "US"
+
+split:
+  # Time-series holdout: the last `horizon` weeks are the validation set.
+  horizon: 8                # forecast 8 weeks ahead (per the brief)
+  # Rolling-origin backtest (used by `train --backtest`):
+  backtest_folds: 3
+  backtest_step: 8
+
+models:
+  enabled: ["seasonal_naive", "sarima", "prophet", "xgboost", "lstm"]
+  selection_metric: "smape"  # lower is better; used to pick best per state
+
+  sarima:
+    seasonal_period: 52
+    # Small, bounded search grid (AIC-selected). Keeps 43-state runs tractable.
+    orders: [[1, 1, 1], [2, 1, 1], [1, 1, 2], [0, 1, 1]]
+    seasonal_orders: [[0, 0, 0, 0], [1, 0, 0, 52]]
+
+  prophet:
+    yearly_seasonality: true
+    weekly_seasonality: false   # cadence is weekly -> no intra-week seasonality
+    daily_seasonality: false
+    seasonality_mode: "multiplicative"
+    interval_width: 0.9
+
+  xgboost:
+    # A single GLOBAL model across all states (state as a categorical feature).
+    n_estimators: 600
+    max_depth: 6
+    learning_rate: 0.03
+    subsample: 0.9
+    colsample_bytree: 0.9
+    min_child_weight: 5
+    reg_lambda: 1.0
+    early_stopping_rounds: 50
+
+  lstm:
+    # A single GLOBAL sequence model; per-series scaling.
+    lookback: 12
+    hidden_size: 64
+    num_layers: 2
+    dropout: 0.2
+    epochs: 40
+    batch_size: 64
+    learning_rate: 0.001
+    patience: 6
+
+registry:
+  dir: "artifacts"
+  models_dir: "artifacts/models"
+  forecasts_path: "artifacts/forecasts/forecasts.parquet"
+  metrics_path: "artifacts/reports/model_comparison.csv"
+  registry_path: "artifacts/registry.json"
+
+api:
+  title: "State Beverage Sales Forecasting API"
+  version: "1.0.0"
+  host: "0.0.0.0"
+  port: 8000

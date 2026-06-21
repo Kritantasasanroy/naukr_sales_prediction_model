@@ -1,0 +1,12 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.github
+docs/Requirements.docx
+# Keep artifacts/ (forecasts + registry) so the image can serve immediately.
+data/processed
+*.log

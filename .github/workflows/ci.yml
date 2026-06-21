@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.0
+          pip install -r requirements.txt
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Smoke-train two states
+        env:
+          FORECAST_STATES: "California,Texas"
+        run: python scripts/train.py --states California Texas
+
+      - name: Validate the API boots and serves
+        run: |
+          python -c "
+          from fastapi.testclient import TestClient
+          from forecasting.api.main import app
+          with TestClient(app) as c:
+              assert c.get('/health').json()['model_registry_loaded']
+              assert len(c.get('/forecast/California').json()['forecast']) == 8
+          print('API smoke test passed')
+          "

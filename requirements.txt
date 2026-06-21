@@ -1,0 +1,31 @@
+# ---- Core data stack ----
+numpy==1.26.4
+pandas==2.2.2
+openpyxl==3.1.5          # read the source .xlsx
+
+# ---- Classical / statistical models ----
+statsmodels==0.14.5      # SARIMA / SARIMAX
+prophet==1.3.0           # Facebook Prophet
+
+# ---- Machine learning ----
+scikit-learn==1.6.1
+xgboost==3.3.0           # gradient-boosted trees with lag features
+torch==2.5.0             # LSTM (deep learning)
+
+# ---- Feature engineering helpers ----
+holidays==0.99           # US holiday calendar -> holiday-week flag
+
+# ---- API layer ----
+fastapi==0.115.0
+uvicorn[standard]==0.34.1
+pydantic==2.10.0
+
+# ---- Utilities ----
+joblib==1.4.2            # model persistence
+PyYAML==6.0.2            # config
+matplotlib==3.9.2        # EDA / diagnostic plots
+seaborn==0.13.2
+
+# ---- Dev / test ----
+pytest==8.4.2
+httpx==0.27.2            # FastAPI TestClient transport

@@ -1,0 +1,24 @@
+# Two services sharing the image:
+#   * `trainer` runs the pipeline once and writes artifacts to the shared volume.
+#   * `api` serves those artifacts.
+# Usage:
+#   docker compose run --rm trainer   # (re)generate forecasts
+#   docker compose up api             # serve on http://localhost:8000
+services:
+  trainer:
+    build: .
+    command: python scripts/train.py
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+
+  api:
+    build: .
+    command: uvicorn forecasting.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+    environment:
+      - LOG_LEVEL=INFO
+    restart: unless-stopped

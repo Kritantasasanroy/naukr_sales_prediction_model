@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Prophet / cmdstan compiled junk
+*.stan
+*.hpp
+
+# ---- Project artifacts ----
+# Large generated binaries are not committed; regenerate with `make train`.
+artifacts/models/*.pkl
+artifacts/models/*.pt
+artifacts/models/*.joblib
+data/processed/*.parquet
+
+# ...but keep the directory structure and the human-readable reports.
+!artifacts/models/.gitkeep
+!artifacts/reports/
+!artifacts/plots/

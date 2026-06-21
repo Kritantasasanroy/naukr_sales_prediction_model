@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecasting"
+version = "1.0.0"
+description = "End-to-end weekly state-level sales forecasting system with a REST API"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Data Science Assignment" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::FutureWarning", "ignore::UserWarning"]
